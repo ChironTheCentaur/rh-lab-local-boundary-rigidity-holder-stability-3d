@@ -27,10 +27,10 @@
     "LocalBoundaryRigidityHolderStability3DChallenge.pullbackMetric",
     "LocalBoundaryRigidityHolderStability3DChallenge.AdmissibleCurve",
     "LocalBoundaryRigidityHolderStability3DChallenge.riemDist",
-    "LocalBoundaryRigidityHolderStability3DChallenge.d",
-    "LocalBoundaryRigidityHolderStability3DChallenge.dot",
+    "LocalBoundaryRigidityHolderStability3DChallenge.dμ",
+    "LocalBoundaryRigidityHolderStability3DChallenge.dotμ",
     "LocalBoundaryRigidityHolderStability3DChallenge.nsq",
-    "LocalBoundaryRigidityHolderStability3DChallenge.d2",
+    "LocalBoundaryRigidityHolderStability3DChallenge.d2μ",
     "LocalBoundaryRigidityHolderStability3DChallenge.curvForm"
   ],
   "permitted_axioms": [
