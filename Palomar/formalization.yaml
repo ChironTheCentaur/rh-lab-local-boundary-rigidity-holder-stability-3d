@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Local 3D Boundary Rigidity Holder Stability Near Hyperbolic (K = -1) and Non-Constant-Curvature (e^(2a x_0) delta) Metrics
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of special cases of Stefanov-Uhlmann (JAMS 2005, Theorem 5) local Holder stability for the 3D boundary rigidity problem near both the constant-curvature hyperbolic ball metric e^(2 hypMu) delta (K = -1) and the non-constant-curvature tilted background g_0 = e^(2a x_0) delta (0 <= a <= 1/18): for smooth perturbations g = g_0 outside closedBall 0 r (r < rho <= 1/4) whose inverse metric is C^18-close to g_0^(-1) and whose boundary distances on dB(0, rho) lie within eta <= 1 of g_0, there exists a smooth diffeomorphism Phi (identity outside a slightly larger ball) with entrywise Holder stability |Phi^* g - g_0| <= C eta^(1/80), together with non-vacuous conformal bump witnesses exhibiting strictly positive boundary-distance defect and a proof that e^(2a x_0) delta is not of constant sectional curvature for a != 0.'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - math.DG
+  - math.AP
+  msc2020:
+  - 53C24
+  - 53C21
+  - 35R30
+sources:
+- title: Boundary rigidity and stability for generic simple metrics
+  authors:
+  - Plamen Stefanov
+  - Gunther Uhlmann
+  type: paper
+  location: Journal of the American Mathematical Society 18 (2005), no. 4, 975-1003; doi:10.1090/S0894-0347-05-00494-7
+  relationship: adapts
+  author_endorsement: n/a
+  note: Formalizes special cases of Theorem 5 (explicit Holder exponent 1/80, entrywise C^0 bound, diffeomorphism equal to id off a slightly larger ball) near both the 3D hyperbolic ball metric (K = -1) and the non-constant-curvature tilted conformal metric e^(2a x_0) delta (0 <= a <= 1/18), together with positive-defect conformal bump witnesses.
+completeness:
+  scope: complete
+  note: All 5 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0 and Mathlib v4.36.0.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Formalized two-sided geodesic ray-transform stability bounds, semigeodesic lens gauge with boundary-distance defect, Holder core and row-removal step near both hyperbolic (K = -1) and tilted non-constant-curvature (e^(2a x_0) delta) 3D backgrounds, conformal bump positive-defect witnesses, and non-constant sectional curvature proof.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
+fidelity:
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes vs. Stefanov-Uhlmann (JAMS 2005, Thm 5): proved for the concrete backgrounds e^(2 hypMu) delta (hyperbolic K = -1) and e^(2a x_0) delta (0 <= a <= 1/18, non-constant curvature for a != 0) on balls of radius rho <= 1/4, comparing g to g_0 itself with C^18 closeness, entrywise C^0 Holder bound C * eta^(1/80), and a diffeomorphism Phi equal to id outside a slightly larger ball.'
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
+alignment:
+  namespace: LocalBoundaryRigidityHolderStability3DChallenge
+  statements:
+  - source: Local 3D boundary rigidity Holder stability (C * eta^(1/80)) near the hyperbolic ball metric (K = -1)
+    lean: LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_hyperbolic_ball_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges IsCometric to GaugeWithDefect3D.local_boundary_stability_hyperbolic_ball_final.
+  - source: Non-vacuity witness for hyperbolic ball Holder stability with strictly positive boundary-distance defect
+    lean: LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_hyperbolic_ball_nonvacuous_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to BumpStabilityWitness3D.local_boundary_stability_hyperbolic_ball_final_nonvacuous.
+  - source: Local 3D boundary rigidity Holder stability (C * eta^(1/80)) near the non-constant-curvature tilted metric e^(2a x_0) delta
+    lean: LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_tilt_ball_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to HolderBoundaryStabilityTilt3D.local_boundary_stability_tilt_ball_final.
+  - source: Non-vacuity witness for tilt-background Holder stability with strictly positive boundary-distance defect
+    lean: LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_tilt_ball_nonvacuous_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to TiltStabilityWitness3D.local_boundary_stability_tilt_ball_final_nonvacuous.
+  - source: Non-constant sectional curvature of e^(2a x_0) delta for a != 0
+    lean: LocalBoundaryRigidityHolderStability3DChallenge.tilt_not_constant_curvature_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to GeneralBackgroundStability3D.not_constantCurvature_tilt.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+related_formalizations: []

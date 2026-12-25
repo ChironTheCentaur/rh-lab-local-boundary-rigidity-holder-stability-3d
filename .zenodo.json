@@ -1,0 +1,18 @@
+{
+  "title": "Local 3D Boundary Rigidity Holder Stability Near Hyperbolic and Non-Constant-Curvature Metrics (Lean 4.36.0)",
+  "upload_type": "software",
+  "description": "Standalone Lean 4.36.0 + Mathlib formalization of local 3D boundary rigidity Holder stability (C * eta^(1/80)) near hyperbolic (K=-1) and non-constant-curvature e^(2a x_0) delta metrics with positive-defect bump witnesses.",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "license": "apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "boundary rigidity",
+    "Holder stability",
+    "Riemannian geometry",
+    "inverse problems"
+  ]
+}

@@ -1,0 +1,13 @@
+/-
+Copyright 2026 Skyler Niedzielski.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+-/
+module
+
+public import Palomar.Solution
+
+#print axioms LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_hyperbolic_ball_3d
+#print axioms LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_hyperbolic_ball_nonvacuous_3d
+#print axioms LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_tilt_ball_3d
+#print axioms LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_tilt_ball_nonvacuous_3d
+#print axioms LocalBoundaryRigidityHolderStability3DChallenge.tilt_not_constant_curvature_3d

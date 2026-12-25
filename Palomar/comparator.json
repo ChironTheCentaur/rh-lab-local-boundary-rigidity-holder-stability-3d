@@ -1,0 +1,42 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_hyperbolic_ball_3d",
+    "LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_hyperbolic_ball_nonvacuous_3d",
+    "LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_tilt_ball_3d",
+    "LocalBoundaryRigidityHolderStability3DChallenge.local_boundary_stability_tilt_ball_nonvacuous_3d",
+    "LocalBoundaryRigidityHolderStability3DChallenge.tilt_not_constant_curvature_3d"
+  ],
+  "definition_names": [
+    "LocalBoundaryRigidityHolderStability3DChallenge.Ed",
+    "LocalBoundaryRigidityHolderStability3DChallenge.AnisoMatR",
+    "LocalBoundaryRigidityHolderStability3DChallenge.conformalCometric",
+    "LocalBoundaryRigidityHolderStability3DChallenge.heightCometric",
+    "LocalBoundaryRigidityHolderStability3DChallenge.hypTau",
+    "LocalBoundaryRigidityHolderStability3DChallenge.hypSigma",
+    "LocalBoundaryRigidityHolderStability3DChallenge.hypRate",
+    "LocalBoundaryRigidityHolderStability3DChallenge.hypProfile",
+    "LocalBoundaryRigidityHolderStability3DChallenge.hypMu",
+    "LocalBoundaryRigidityHolderStability3DChallenge.tiltProfile",
+    "LocalBoundaryRigidityHolderStability3DChallenge.tilt",
+    "LocalBoundaryRigidityHolderStability3DChallenge.expConformalMetric",
+    "LocalBoundaryRigidityHolderStability3DChallenge.clmToMat",
+    "LocalBoundaryRigidityHolderStability3DChallenge.riemSpeed",
+    "LocalBoundaryRigidityHolderStability3DChallenge.riemCurveLen",
+    "LocalBoundaryRigidityHolderStability3DChallenge.pullbackMetric",
+    "LocalBoundaryRigidityHolderStability3DChallenge.AdmissibleCurve",
+    "LocalBoundaryRigidityHolderStability3DChallenge.riemDist",
+    "LocalBoundaryRigidityHolderStability3DChallenge.d",
+    "LocalBoundaryRigidityHolderStability3DChallenge.dot",
+    "LocalBoundaryRigidityHolderStability3DChallenge.nsq",
+    "LocalBoundaryRigidityHolderStability3DChallenge.d2",
+    "LocalBoundaryRigidityHolderStability3DChallenge.curvForm"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

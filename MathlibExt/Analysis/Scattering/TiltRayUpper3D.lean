@@ -1,0 +1,207 @@
+/-
+Copyright (c) 2026 ATLAS Formalization Project. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: ATLAS Formalization Project
+-/
+module
+
+public import MathlibExt.Analysis.Scattering.RaySlackUpper3D
+public import MathlibExt.Analysis.Scattering.BoundaryLengthComparison3D
+
+/-!
+# The ray upper bound with slack for `g₀ = e^{2a x₀}δ` (BR-LOCAL-STAB-3D, rung G2)
+
+`RaySlackUpper3D.rayTensor_le_hyp_add` (#1338, rung S2b) is the upper ray bound with slack on the
+hyperbolic ball. Its proof is generic (`rayTensor_le_of_riemDist_le_add`) except for three
+background inputs: the corrector bound, backward geodesics reaching a shell, and simplicity. This
+file proves them for the non-hyperbolic background `e^{2a x₀}δ`, `0 ≤ a`, `a (R + 1) ≤ 1/6`, on
+`Ω = ball 0 ρ`, `0 < ρ < ρ' ≤ R`, and concludes
+
+  `I f ≤ C₀ M² + C₁ η`   from `d_g ≤ d_{g₀} + η` on `∂Ω × ∂Ω`, `g = g₀ + f`, `|f|, |Df| ≤ M`
+
+(`rayTensor_le_tilt_add`), with no named hypothesis. Together with
+`RaySlackLower3D.rayTensor_ge_of_riemDist_le_add` (already generic) and
+`GeneralBackgroundStability3D.exists_gauge_holder_tilt` (rung G1), both ray bounds and the Hölder
+core now hold for this background.
+
+On paper: the standard calibration argument (Stefanov–Uhlmann). No novelty is claimed.
+
+## Main results
+* `radialCorrectorBound_tilt`, `hback_tilt`: the two background inputs.
+* `rayTensor_le_tilt_add`: the upper ray bound with slack.
+* `rayTensor_le_tilt`: its `η = 0` case.
+-/
+
+set_option autoImplicit false
+
+@[expose] public section
+
+noncomputable section
+
+namespace MathlibExt.Analysis.Scattering.TiltRayUpper3D
+
+open Real Metric Set Filter
+open scoped _root_.Topology
+open MathlibExt.Analysis.Scattering.ConformalGeodesicFlow3D hiding sphereLift
+open MathlibExt.Analysis.Scattering.ConformalMukhometov3D
+open MathlibExt.Analysis.Scattering.CurvedPestovNoReturn3D
+  (contDiff_ballDefining ball_eq_ballDefining tilt contDiff_tilt convexFoliation_tilt)
+open MathlibExt.Analysis.Scattering.CurvedPestovStrictConvex3D
+  (exists_nonTrappingOn_of_strictlyConvexOver strictlyConvexOver_tilt)
+open MathlibExt.Analysis.Scattering.CurvedPestovStability3D (rayTensor)
+open MathlibExt.Analysis.Scattering.CurvedPestovTensorTomography3D (sphereLift)
+open MathlibExt.Analysis.Scattering.BoundaryRigidity3D (riemDist)
+open MathlibExt.Analysis.Scattering.BoundaryLengthComparison3D (perturbedMetric
+  isSimpleOn_tilt_ball)
+open MathlibExt.Analysis.Scattering.RayUpperBound3D (RadialCorrectorBound)
+open MathlibExt.Analysis.Scattering.RaySlackUpper3D (rayTensor_le_of_riemDist_le_add)
+
+local notation "E3" => Ed 3
+
+variable {R : ℝ} (hR : 0 < R) {a : ℝ} (ha : 0 ≤ a) (haR : a * (R + 1) ≤ 1 / 6)
+
+local notation "φ" => conformalGeodesicFlow (contDiff_tilt a) hR
+
+include ha haR
+
+/-- Balls are non-trapping for `e^{2a x₀}δ`. -/
+lemma exists_nonTrapping_tilt_ball {r : ℝ} (hr : 0 < r) (hrR : r ≤ R) :
+    ∃ T : ℝ, IsNonTrappingOn (contDiff_tilt a) hR (ball (0 : E3) r) T := by
+  obtain ⟨T, -, hNT⟩ := exists_nonTrappingOn_of_strictlyConvexOver (contDiff_tilt a) hR
+    (contDiff_ballDefining r) (ball_eq_ballDefining hr) isBounded_ball
+    (by rw [closure_ball 0 hr.ne']; exact strictlyConvexOver_tilt hR ha haR hrR)
+  refine ⟨T, fun p hp θ hθ => ?_⟩
+  obtain ⟨t, ht, hout⟩ := hNT (p, θ) (subset_closure hp) (by rw [hθ]; constructor <;> norm_num)
+  refine ⟨t, ⟨ht.1.lt_of_ne fun h0 => ?_, ht.2⟩, fun hin => hout (subset_closure hin)⟩
+  rw [← h0, conformalGeodesicFlow_zero] at hout
+  exact hout (subset_closure hp)
+
+/-- **The corrector bound for `e^{2a x₀}δ` on a ball**, base points on the shell
+`{ρ₂ ≤ |x| ≤ ρ₁}`, `ρ < ρ₂ ≤ ρ₁ < ρ' ≤ R`. -/
+theorem radialCorrectorBound_tilt {ρ ρ₂ ρ₁ ρ' : ℝ} (hρ : 0 < ρ) (hρ₂ : ρ < ρ₂) (h₂₁ : ρ₂ ≤ ρ₁)
+    (h₁' : ρ₁ < ρ') (hρ'R : ρ' ≤ R) :
+    ∃ C : ℝ, 0 ≤ C ∧ RadialCorrectorBound (contDiff_tilt a) hR (ball (0 : E3) ρ') (ball 0 ρ)
+      (closedBall 0 ρ₁ \ ball 0 ρ₂) C := by
+  set r := (ρ₁ + ρ') / 2
+  have hr0 : 0 < r := by simp only [r]; linarith
+  have hr1 : ρ₁ < r := by simp only [r]; linarith
+  have hr' : r < ρ' := by simp only [r]; linarith
+  obtain ⟨T, hNT⟩ := exists_nonTrapping_tilt_ball hR ha haR hr0 (by linarith)
+  refine PolarInverse3D.exists_radialCorrectorBound
+    (isSimpleOn_tilt_ball hR ha haR (by linarith) hρ'R)
+    (isSimpleOn_tilt_ball hR ha haR hr0 (by linarith)) hNT ?_
+    ((isCompact_closedBall _ _).diff isOpen_ball) ?_ ?_ ?_
+  · rw [closure_ball 0 hr0.ne']; exact closedBall_subset_ball hr'
+  · exact sdiff_subset.trans (closedBall_subset_ball hr1)
+  · rw [closure_ball 0 hρ.ne']; exact closedBall_subset_ball (by linarith)
+  · rw [closure_ball 0 hρ.ne', disjoint_iff_forall_ne]
+    rintro x ⟨-, hx⟩ y hy rfl
+    have h1 : ρ₂ ≤ ‖x‖ := by simpa using hx
+    have h2 : ‖x‖ ≤ ρ := by simpa using hy
+    linarith
+
+/-- **Backward geodesics from `Ω` reach the shell inside `U`.** For `x ∈ ball 0 ρ` and a unit
+`s`, the first backward time `t₀ < 0` with `|x(t₀)| = ρ₂` has `x(t₀)` on the shell
+`{ρ₂ ≤ |x| ≤ ρ₁}`, outside `closedBall 0 ρ`, and `|x(t)| ≤ ρ₂ < ρ'` on `[t₀, 0]`. -/
+theorem hback_tilt {ρ ρ₂ ρ₁ ρ' : ℝ} (hρ : 0 < ρ) (hρ₂ : ρ < ρ₂) (h₂₁ : ρ₂ ≤ ρ₁)
+    (h₁' : ρ₁ < ρ') (hρ'R : ρ' ≤ R) :
+    ∀ x ∈ ball (0 : E3) ρ, ∀ s : E3, ‖s‖ = 1 → ∃ t₀ < 0,
+      (φ t₀ (sphereLift (tilt a) (x, s))).1 ∈ closedBall 0 ρ₁ \ ball 0 ρ₂ ∧
+      (φ t₀ (sphereLift (tilt a) (x, s))).1 ∉ closure (ball (0 : E3) ρ) ∧
+      ∀ t ∈ Icc t₀ 0, (φ t (sphereLift (tilt a) (x, s))).1 ∈ ball (0 : E3) ρ' := by
+  have hρ₂0 : 0 < ρ₂ := by linarith
+  obtain ⟨T, hT0, hT⟩ := CurvedRaySmall3D.exists_exit_time (contDiff_tilt a) hR
+    (contDiff_ballDefining ρ₂) (convexFoliation_tilt hR ha haR ρ₂) (ball_eq_ballDefining hρ₂0)
+    (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith)))
+    (by rw [closure_ball 0 hρ₂0.ne']; exact strictlyConvexOver_tilt hR ha haR (by linarith))
+    (subset_refl _)
+  intro x hx s hs
+  set γ : ℝ → E3 := fun t => (φ t (sphereLift (tilt a) (x, s))).1 with hγdef
+  have hγc : Continuous γ :=
+    continuous_fst.comp ((conformalGeodesicFlow_contDiff (contDiff_tilt a) hR 0).continuous.comp
+      (continuous_const.prodMk continuous_id))
+  have hx₂ : x ∈ ball (0 : E3) ρ₂ := ball_subset_ball hρ₂.le hx
+  have hγ0 : γ 0 = x := by
+    simp only [hγdef, conformalGeodesicFlow_zero]; rfl
+  have hγ0n : ‖γ 0‖ < ρ₂ := by rw [hγ0]; simpa using hx₂
+  set S : Set ℝ := {t | t ∈ Icc (-T) 0 ∧ ρ₂ ≤ ‖γ t‖} with hSdef
+  have hTS : -T ∈ S := by
+    refine ⟨⟨le_rfl, by linarith⟩, ?_⟩
+    have := hT x hx₂ s hs (-T) (by rw [abs_neg, abs_of_nonneg hT0])
+    simpa using this
+  have hSc : IsClosed S := isClosed_Icc.inter (isClosed_le continuous_const hγc.norm)
+  have hSb : BddAbove S := ⟨0, fun t ht => ht.1.2⟩
+  set t₀ := sSup S with ht₀def
+  have ht₀S : t₀ ∈ S := hSc.csSup_mem ⟨-T, hTS⟩ hSb
+  have ht₀0 : t₀ < 0 := by
+    rcases ht₀S.1.2.lt_or_eq with h | h
+    · exact h
+    · exfalso; have := ht₀S.2; rw [h] at this; linarith
+  have hafter : ∀ t ∈ Ioc t₀ 0, ‖γ t‖ < ρ₂ := by
+    intro t ht
+    by_contra hle; push Not at hle
+    have : t ∈ S := ⟨⟨by linarith [ht₀S.1.1, ht.1], ht.2⟩, hle⟩
+    have := le_csSup hSb this
+    linarith [ht.1]
+  have hle₂ : ‖γ t₀‖ ≤ ρ₂ := by
+    have htend : Tendsto (fun t => ‖γ t‖) (𝓝[>] t₀) (𝓝 ‖γ t₀‖) :=
+      (hγc.norm.tendsto t₀).mono_left nhdsWithin_le_nhds
+    refine le_of_tendsto htend ?_
+    filter_upwards [Ioo_mem_nhdsGT ht₀0] with t ht
+    exact (hafter t ⟨ht.1, ht.2.le⟩).le
+  refine ⟨t₀, ht₀0, ⟨?_, ?_⟩, ?_, ?_⟩
+  · simpa using hle₂.trans h₂₁
+  · have := ht₀S.2; simpa using this
+  · rw [closure_ball 0 hρ.ne']
+    intro h
+    have h1 : ‖γ t₀‖ ≤ ρ := by simpa using h
+    linarith [ht₀S.2]
+  · intro t ht
+    have : ‖γ t‖ ≤ ρ₂ := by
+      rcases ht.1.eq_or_lt with h | h
+      · rw [← h]; exact hle₂
+      · exact (hafter t ⟨h, ht.2⟩).le
+    simpa using (show ‖γ t‖ < ρ' by linarith)
+
+/-- **The quadratic ray upper bound with slack for `e^{2a x₀}δ`, unconditional.** For
+`Ω = ball 0 ρ`, `0 < ρ < ρ' ≤ R`, there are `C₀, C₁ ≥ 0` such that every `C¹` tensor `f`
+supported in `Ω` with `|f|, |Df| ≤ M` and `d_g ≤ d_{g₀} + η` on `∂Ω × ∂Ω` (`g = g₀ + f`) has
+`I f ≤ C₀ M² + C₁ η` at every point of `Ω` in every unit direction. -/
+theorem rayTensor_le_tilt_add {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ' : ρ < ρ') (hρ'R : ρ' ≤ R) :
+    ∃ C₀ C₁ : ℝ, 0 ≤ C₀ ∧ 0 ≤ C₁ ∧ ∀ f : Fin 3 → Fin 3 → E3 → ℝ,
+      (∀ i j, ContDiff ℝ 1 (f i j)) → (∀ i j x, f i j x ≠ 0 → x ∈ ball (0 : E3) ρ) →
+      ∀ M : ℝ, 0 ≤ M →
+      (∀ i j, ∀ m : ℕ, m ≤ 1 → ∀ x, ‖iteratedFDeriv ℝ m (f i j) x‖ ≤ M) → ∀ η : ℝ, 0 ≤ η →
+      (∀ p ∈ frontier (ball (0 : E3) ρ), ∀ p' ∈ frontier (ball (0 : E3) ρ),
+        riemDist (closure (ball (0 : E3) ρ)) (perturbedMetric (tilt a) f) p p' ≤
+          riemDist (closure (ball (0 : E3) ρ)) (expConformalMetric (tilt a)) p p' + η) →
+      ∀ x ∈ ball (0 : E3) ρ, ∀ s : E3, ‖s‖ = 1 →
+        rayTensor (contDiff_tilt a) hR f x s ≤ C₀ * M ^ 2 + C₁ * η := by
+  set ρ₂ := (ρ + ρ') / 2
+  have h1 : ρ < ρ₂ := by simp only [ρ₂]; linarith
+  have h2 : ρ₂ < ρ' := by simp only [ρ₂]; linarith
+  obtain ⟨C, hC, hcorr⟩ := radialCorrectorBound_tilt hR ha haR hρ h1 le_rfl h2 hρ'R
+  exact rayTensor_le_of_riemDist_le_add (contDiff_tilt a) hR (contDiff_ballDefining ρ)
+    (convexFoliation_tilt hR ha haR ρ) (ball_eq_ballDefining hρ)
+    (ball_subset_closedBall.trans (closedBall_subset_closedBall (by linarith)))
+    (by rw [closure_ball 0 hρ.ne']; exact strictlyConvexOver_tilt hR ha haR (by linarith))
+    (isSimpleOn_tilt_ball hR ha haR (by linarith) hρ'R)
+    (by rw [closure_ball 0 hρ.ne']; exact closedBall_subset_ball hρρ') hC hcorr
+    (hback_tilt hR ha haR hρ h1 le_rfl h2 hρ'R)
+
+/-- The `η = 0` case: `d_g ≤ d_{g₀}` on `∂Ω × ∂Ω` gives `I f ≤ C₀ M²`. -/
+theorem rayTensor_le_tilt {ρ ρ' : ℝ} (hρ : 0 < ρ) (hρρ' : ρ < ρ') (hρ'R : ρ' ≤ R) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ f : Fin 3 → Fin 3 → E3 → ℝ, (∀ i j, ContDiff ℝ 1 (f i j)) →
+      (∀ i j x, f i j x ≠ 0 → x ∈ ball (0 : E3) ρ) → ∀ M : ℝ, 0 ≤ M →
+      (∀ i j, ∀ m : ℕ, m ≤ 1 → ∀ x, ‖iteratedFDeriv ℝ m (f i j) x‖ ≤ M) →
+      (∀ p ∈ frontier (ball (0 : E3) ρ), ∀ p' ∈ frontier (ball (0 : E3) ρ),
+        riemDist (closure (ball (0 : E3) ρ)) (perturbedMetric (tilt a) f) p p' ≤
+          riemDist (closure (ball (0 : E3) ρ)) (expConformalMetric (tilt a)) p p') →
+      ∀ x ∈ ball (0 : E3) ρ, ∀ s : E3, ‖s‖ = 1 →
+        rayTensor (contDiff_tilt a) hR f x s ≤ C₀ * M ^ 2 := by
+  obtain ⟨C₀, C₁, hC₀, -, h⟩ := rayTensor_le_tilt_add hR ha haR hρ hρρ' hρ'R
+  refine ⟨C₀, hC₀, fun f hf hfΩ M hM hfM hd x hx s hs => ?_⟩
+  have := h f hf hfΩ M hM hfM 0 le_rfl (by simpa using hd) x hx s hs
+  simpa using this
+
+end MathlibExt.Analysis.Scattering.TiltRayUpper3D
