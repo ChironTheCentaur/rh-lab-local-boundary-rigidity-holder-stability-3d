@@ -48,7 +48,7 @@ automation:
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
 fidelity:
-  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes vs. Stefanov-Uhlmann (JAMS 2005, Thm 5): proved for the concrete backgrounds e^(2 hypMu) delta (hyperbolic K = -1) and e^(2a x_0) delta (0 <= a <= 1/18, non-constant curvature for a != 0) on balls of radius rho <= 1/4, comparing g to g_0 itself with C^18 closeness, entrywise C^0 Holder bound C * eta^(1/80), and a diffeomorphism Phi equal to id outside a slightly larger ball.'
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes vs. Stefanov-Uhlmann (JAMS 2005, Thm 5): (1) proved as one-sided comparisons against the fixed backgrounds e^(2 hypMu) delta (K = -1) and e^(2a x_0) delta (0 <= a <= 1/18) on B(0, rho) (rho <= 1/4) for perturbations compactly supported inside the strictly smaller interior ball closedBall 0 r (0 < r < rho); (2) assumes C^18 closeness of G - G_0 and proves an entrywise C^0 bound C * eta^(1/80) (where Stefanov-Uhlmann prove C^2); (3) the gauge diffeomorphism Phi equals id outside the slightly larger ball ball 0 (rho + 8((3/8 - rho)/12)), so Phi need not fix the boundary sphere dB(0, rho) pointwise (where Stefanov-Uhlmann''s gauge fixes dM).'
 review:
   status: self-assessed
   reviewers:
